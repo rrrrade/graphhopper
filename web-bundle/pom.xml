@@ -150,6 +150,10 @@
                                     </patternset>
                                     <mapper type="regexp" from="package\/dist\/(.*)" to="\1"/>
                                 </untar>
+                                <!-- The maps bundle has no snap-prevention control. Load ours after the deferred app bundle. -->
+                                <replace file="${basedir}/target/classes/com/graphhopper/maps/index.html"
+                                         token="&lt;/body&gt;"
+                                         value="&lt;script defer=&quot;defer&quot; src=&quot;snap-preventions.js&quot;&gt;&lt;/script&gt;&lt;/body&gt;"/>
                             </target>
                         </configuration>
                         <goals>
