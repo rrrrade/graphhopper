@@ -1,8 +1,10 @@
 package com.graphhopper.routing.util;
 
+import com.graphhopper.routing.ev.BooleanEncodedValue;
 import com.graphhopper.routing.ev.EnumEncodedValue;
 import com.graphhopper.routing.ev.RoadClass;
 import com.graphhopper.routing.ev.RoadEnvironment;
+import com.graphhopper.routing.ev.Roundabout;
 import com.graphhopper.util.EdgeIteratorState;
 import com.graphhopper.util.Parameters;
 
@@ -16,15 +18,18 @@ public class SnapPreventionEdgeFilter implements EdgeFilter {
 
     private final EnumEncodedValue<RoadEnvironment> reEnc;
     private final EnumEncodedValue<RoadClass> rcEnc;
+    private final BooleanEncodedValue roundaboutEnc;
     private final EdgeFilter filter;
     private boolean avoidMotorway = false, avoidTrunk;
-    private boolean avoidTunnel, avoidBridge, avoidFerry, avoidFord;
+    private boolean avoidTunnel, avoidBridge, avoidFerry, avoidFord, avoidRoundabout;
 
     public SnapPreventionEdgeFilter(EdgeFilter filter, EnumEncodedValue<RoadClass> rcEnc,
-                                    EnumEncodedValue<RoadEnvironment> reEnc, List<String> snapPreventions) {
+                                    EnumEncodedValue<RoadEnvironment> reEnc, BooleanEncodedValue roundaboutEnc,
+                                    List<String> snapPreventions) {
         this.filter = filter;
         this.reEnc = reEnc;
         this.rcEnc = rcEnc;
+        this.roundaboutEnc = roundaboutEnc;
 
         for (String roadClassOrRoadEnv : snapPreventions) {
             if ("motorway".equals(roadClassOrRoadEnv)) {
@@ -32,6 +37,11 @@ public class SnapPreventionEdgeFilter implements EdgeFilter {
                 continue;
             } else if ("trunk".equals(roadClassOrRoadEnv)) {
                 avoidTrunk = true;
+                continue;
+            } else if ("roundabout".equals(roadClassOrRoadEnv)) {
+                if (roundaboutEnc == null)
+                    throw new IllegalArgumentException("Cannot use " + Parameters.Routing.SNAP_PREVENTION + " 'roundabout' without the '" + Roundabout.KEY + "' encoded value");
+                avoidRoundabout = true;
                 continue;
             }
 
@@ -57,6 +67,7 @@ public class SnapPreventionEdgeFilter implements EdgeFilter {
                 && !(avoidTunnel && edgeState.get(reEnc) == TUNNEL)
                 && !(avoidBridge && edgeState.get(reEnc) == BRIDGE)
                 && !(avoidFord && edgeState.get(reEnc) == FORD)
-                && !(avoidFerry && edgeState.get(reEnc) == FERRY);
+                && !(avoidFerry && edgeState.get(reEnc) == FERRY)
+                && !(avoidRoundabout && edgeState.get(roundaboutEnc));
     }
 }

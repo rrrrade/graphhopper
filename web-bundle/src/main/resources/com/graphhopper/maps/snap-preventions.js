@@ -6,7 +6,8 @@
         ["tunnel", "Tunnel"],
         ["bridge", "Bridge"],
         ["ferry", "Ferry"],
-        ["ford", "Ford"]
+        ["ford", "Ford"],
+        ["roundabout", "Roundabout"]
     ];
 
     // config.js declares `const config`. That binding is visible to classic scripts,
